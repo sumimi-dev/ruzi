@@ -42,7 +42,7 @@ ARG HTTPS_PROXY
 # archives.
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
-      build-essential ca-certificates curl git pkg-config xz-utils \
+      build-essential ca-certificates curl git pkg-config python3 xz-utils \
  && rm -rf /var/lib/apt/lists/*
 
 # **zig** — the official tarball, named after the machine it runs on.
