@@ -35,10 +35,25 @@ if ! docker image inspect "$IMAGE" >/dev/null 2>&1; then
 fi
 
 echo "==> building $TARGET in $IMAGE"
+
+# **The proxy** ⇒ ⇒ — some networks need one, and the build runs inside the
+# container ⇒ ⇒ ⇒ ⇒ so it is passed in ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒.
+PROXY=""
+for name in HTTP_PROXY HTTPS_PROXY http_proxy https_proxy; do
+  value="$(eval "printf '%s' \"\${$name:-}\"")"
+  if [ -n "$value" ]; then
+    PROXY="$PROXY -e $name=$value"
+  fi
+done
+
+# **The cargo cache** ⇒ ⇒ — a named volume, not a directory in the project ⇒ ⇒
+# ⇒ ⇒ (the crates are fetched once and kept) ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒.
 exec docker run --rm \
   -v "${PROJECT}:/src" \
+  -v "${RUZI_CARGO_VOLUME:-ruzi-cargo}:/cargo" \
   -w /src \
-  -e CARGO_HOME=/src/.cargo-cache \
+  -e CARGO_HOME=/cargo \
+  $PROXY \
   "$IMAGE" \
   sh -c "if [ -x scripts/macos-cross-build.sh ]; then
            scripts/macos-cross-build.sh '$TARGET';
