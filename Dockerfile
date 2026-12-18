@@ -67,11 +67,13 @@ RUN cargo install cargo-zigbuild --version "${CARGO_ZIGBUILD_VERSION}" --locked 
  && cargo zigbuild --help > /dev/null
 
 # **The Rust targets** — the two Apple ones (cross-compiled), the two Linux
-# ones (native), and musl (the static ones).
+# ones (native), musl (the static ones), and the two Windows ones (mingw —
+# zig carries the target's import libraries).
 RUN rustup target add \
       aarch64-apple-darwin x86_64-apple-darwin \
       x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu \
-      x86_64-unknown-linux-musl aarch64-unknown-linux-musl
+      x86_64-unknown-linux-musl aarch64-unknown-linux-musl \
+      x86_64-pc-windows-gnu aarch64-pc-windows-gnu
 
 # The source goes in here.
 WORKDIR /src

@@ -88,7 +88,7 @@ source, run the build, and the artefacts come out under `target/`.
 | base | `rust:1.100.1-bookworm` (**the Rust version is pinned** — see [the experience](#11-the-rust-version-is-part-of-the-artefact)) |
 | zig | 0.17.1 (pinned — the compiler is part of the artefact) |
 | cargo-zigbuild | 0.25.0 |
-| Rust targets | the two Apple ones, the two Linux ones, the two musl ones |
+| Rust targets | the two Apple ones, the two Linux ones, the two musl ones, the two Windows (mingw) ones |
 | tags | `latest`, `sha-<commit>`, `v<version>` |
 
 **About 6 GB of disk per target** (the C++ dependency's object files) and
