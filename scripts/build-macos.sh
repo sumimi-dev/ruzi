@@ -55,8 +55,8 @@ exec docker run --rm \
   -e CARGO_HOME=/cargo \
   $PROXY \
   "$IMAGE" \
-  sh -c "if [ -x scripts/macos-cross-build.sh ]; then
-           scripts/macos-cross-build.sh '$TARGET';
+  sh -c "if [ -f scripts/macos-cross-build.sh ]; then
+           sh scripts/macos-cross-build.sh '$TARGET';
          else
            cargo zigbuild --release --target '$TARGET';
          fi"

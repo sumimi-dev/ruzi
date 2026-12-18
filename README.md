@@ -36,6 +36,20 @@ docker run --rm -v "$PWD:/src" -w /src ruzi \
 scripts/build-macos.sh aarch64-apple-darwin
 ```
 
+**Two things the image cannot know** ⇒ ⇒ — the base image it pulls (a mirror,
+when Docker Hub is out of reach) and a proxy, when the network wants one:
+
+```bash
+docker build -t ruzi \
+  --build-arg BASE_IMAGE=public.ecr.aws/docker/library/rust:1.100.1-bookworm \
+  --build-arg HTTPS_PROXY=http://host.docker.internal:2023 .
+
+HTTPS_PROXY=http://host.docker.internal:2023 ./scripts/build-macos.sh aarch64-apple-darwin
+```
+
+**The proxy is worth it**: without it the crates come down at a crawl and the
+build takes twenty minutes instead of three.
+
 ### In CI
 
 ```yaml
@@ -58,6 +72,11 @@ source, run the build, and the artefacts come out under `target/`.
   linker) belong to *your* project: they know your target and your stubs.
   The skill says how to write them; `scripts/build-macos.sh` is a worked
   example.
+- **Not enough on its own.** A macOS link needs the framework stubs, and the
+  search path for them lives in **your** project ⇒ ⇒ ⇒ running `cargo
+  zigbuild` straight in the container fails with *"unable to find system
+  framework CoreFoundation. searched paths: none"* ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ — the
+  project's own script carries the `-F`, `-L` and `-lobjc` ⇒ ⇒ ⇒ ⇒ ⇒ ⇒ ⇒.
 - **Not a promise about the target.** A binary built here still has to be
   **verified on the target** — the skill says how, and the two probes are ten
   lines each.
